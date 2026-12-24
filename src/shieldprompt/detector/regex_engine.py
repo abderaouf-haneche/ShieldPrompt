@@ -141,6 +141,19 @@ def _verhoeff_check(number: str) -> bool:
 # Patterns: (entity_type, compiled_regex, validator_func_or_None)
 _PATTERNS: list[tuple[str, re.Pattern, Optional[callable]]] = [
     (
+        EntityType.API_KEY,
+        re.compile(
+            r"https?://(?:"
+            r"(?:[a-z0-9-]+\.)?hooks\.slack\.com/services/[A-Za-z0-9]+/[A-Za-z0-9]+/[A-Za-z0-9]+"
+            r"|(?:(?:ptb|canary)\.)?(?:discord|discordapp)\.com/api/webhooks/\d+/[A-Za-z0-9._?-]+"
+            r")",
+            re.IGNORECASE,
+        ),
+        None,
+    ),
+
+
+    (
         EntityType.EMAIL_ADDRESS,
         re.compile(
             # An address is at most 256 characters (RFC 5321). Without a limit, long text full of
