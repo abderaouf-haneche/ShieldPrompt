@@ -143,16 +143,20 @@ _PATTERNS: list[tuple[str, re.Pattern, Optional[callable]]] = [
     (
         EntityType.API_KEY,
         re.compile(
-            r"https?://(?:"
-            r"(?:[a-z0-9-]+\.)?hooks\.slack\.com/services/[A-Za-z0-9]+/[A-Za-z0-9]+/[A-Za-z0-9]+"
-            r"|(?:(?:ptb|canary)\.)?(?:discord|discordapp)\.com/api/webhooks/\d+/[A-Za-z0-9._?-]+"
-            r")",
+            # Webhooks grant access to the channel. JSON logs can escape each
+            # slash more than once when a payload is nested inside a string.
+            (
+                r"https?://(?:"
+                r"hooks\.slack(?:-gov)?\.com(?::443|:80)?/(?:services|workflows|triggers)"
+                r"(?:/[A-Za-z0-9_-]+){3,4}"
+                r"|(?:(?:ptb|canary)\.)?(?:discord|discordapp)\.com(?::443|:80)?"
+                r"/api/(?:v\d+/)?webhooks/\d+/[A-Za-z0-9_-]+"
+                r")"
+            ).replace("/", r"\\*/"),
             re.IGNORECASE,
         ),
         None,
     ),
-
-
     (
         EntityType.EMAIL_ADDRESS,
         re.compile(
